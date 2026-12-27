@@ -27,7 +27,7 @@ body:not(.mode-home) #home,body:not(.mode-santri) #snApp,body:not(.mode-pengawas
 #back{display:block;padding:9px 16px;background:var(--g9);color:#fff;font-weight:700;font-size:14px;text-decoration:none}
 #home,#abApp{max-width:520px;margin:auto;padding:24px 16px;text-align:center}
 .menu a{display:block;margin-top:12px;padding:20px;border-radius:14px;background:var(--g7);color:#fff;font-weight:800;font-size:18px;text-decoration:none}
-#abApp input{width:100%;padding:13px;border:2px solid var(--line);border-radius:11px;margin-top:12px}
+#abApp input,#abApp select{width:100%;padding:13px;border:2px solid var(--line);border-radius:11px;margin-top:12px}
 #abApp button{width:100%;margin-top:10px;padding:13px;border:0;border-radius:11px;background:var(--g7);color:#fff;font-weight:700}
 #abList{text-align:left;padding-left:22px}
 #abMsg{font-weight:700;margin:12px 0;min-height:24px}
@@ -207,13 +207,14 @@ body:not(.mode-home) #home,body:not(.mode-santri) #snApp,body:not(.mode-pengawas
     <button>Masuk</button>
   </form>
   <div id="abPanel" class="hide">
+    <select id="abMapel" aria-label="Mata ujian" style="margin-bottom:10px"></select>
     <div id="reader"></div>
     <button type="button" id="abCam">Mulai pindai kamera</button>
     <form id="abManual"><input id="abKode" placeholder="Atau ketik nomor ujian" required><button>Catat hadir</button></form>
     <div id="abMsg" role="status"></div>
     <h3 id="abCount">Hadir hari ini</h3>
     <ol id="abList"></ol>
-    <button type="button" id="abCetak">Cetak kartu QR santri</button>
+    <button type="button" id="abCetak">Unduh semua gambar QR (ZIP)</button>
     <button type="button" id="abOut">Keluar</button>
   </div>
 </main>
@@ -260,8 +261,8 @@ body:not(.mode-home) #home,body:not(.mode-santri) #snApp,body:not(.mode-pengawas
         <div id="boxNama" class="hide">
           <label for="nama">Nama lengkap</label>
           <input type="text" id="nama" autocomplete="name" placeholder="Contoh: Muhammad Abdullah" maxlength="80">
-          <label for="kelas">Kelas / asrama</label>
-          <input type="text" id="kelas" placeholder="Contoh: Kelas 2 Aliyah / Asrama Al-Farabi" maxlength="80">
+          <label for="kelas">Kelas</label>
+          <input type="text" id="kelas" placeholder="Contoh: Kelas 2 Aliyah" maxlength="80">
         </div>
         <div id="stNote" class="note info hide"></div>
         <div id="stErr" class="note err hide"></div>
@@ -320,7 +321,7 @@ body:not(.mode-home) #home,body:not(.mode-santri) #snApp,body:not(.mode-pengawas
         <dl class="info">
           <dt>Ujian</dt><dd id="iJudul" dir="auto">-</dd>
           <dt>Nama</dt><dd id="iNama">-</dd>
-          <dt>Kelas / asrama</dt><dd id="iKelas">-</dd>
+          <dt>Kelas</dt><dd id="iKelas">-</dd>
           <dt id="iNomorLb">Nomor ujian</dt><dd id="iNomor">-</dd>
           <dt>Selesai pada</dt><dd id="iWaktu">-</dd>
           <dt>Madrasah</dt><dd><span class="v-yayasan"></span></dd>
@@ -402,7 +403,7 @@ body:not(.mode-home) #home,body:not(.mode-santri) #snApp,body:not(.mode-pengawas
         </div>
         <div class="pg-tablewrap">
           <table>
-            <thead><tr><th>No.</th><th>No. ujian</th><th>Nama santri</th><th>Kelas / asrama</th><th>Status</th><th>Jawaban</th><th>Mulai</th><th>Update terakhir</th><th>Benar</th><th>Nilai</th></tr></thead>
+            <thead><tr><th>No.</th><th>No. ujian</th><th>Nama santri</th><th>Kelas</th><th>Status</th><th>Jawaban</th><th>Mulai</th><th>Update terakhir</th><th>Benar</th><th>Nilai</th></tr></thead>
             <tbody id="participantRows"><tr><td colspan="10" class="pg-empty">Memuat data peserta...</td></tr></tbody>
           </table>
         </div>
@@ -418,7 +419,7 @@ body:not(.mode-home) #home,body:not(.mode-santri) #snApp,body:not(.mode-pengawas
         </div>
         <div class="pg-tablewrap">
           <table style="min-width:560px">
-            <thead><tr><th style="width:55px">No.</th><th>No. ujian</th><th>Nama santri</th><th>Kelas / asrama</th><th>Keterangan</th></tr></thead>
+            <thead><tr><th style="width:55px">No.</th><th>No. ujian</th><th>Nama santri</th><th>Kelas</th><th>Keterangan</th></tr></thead>
             <tbody id="absentRows"><tr><td colspan="5" class="pg-empty">Memuat data...</td></tr></tbody>
           </table>
         </div>
@@ -428,8 +429,6 @@ body:not(.mode-home) #home,body:not(.mode-santri) #snApp,body:not(.mode-pengawas
   </main>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 /* =====================================================================
    UTILITAS BERSAMA
@@ -437,6 +436,16 @@ body:not(.mode-home) #home,body:not(.mode-santri) #snApp,body:not(.mode-pengawas
 // GANTI dengan URL Web App Apps Script Anda (berakhiran /exec)
 const API_URL = 'https://script.google.com/macros/s/AKfycbw4HKWv6gI1PZBlVAUHAl9PrW0UrLWFz6hEGBxY3fRmQlwSmZMXeWCftW2Uz3erGuFuWQ/exec';
 let BOOT = {};
+const CDN = 'https://cdnjs.cloudflare.com/ajax/libs/';
+const skrip = {};
+function muatSkrip(p){
+  return skrip[p] || (skrip[p] = new Promise((ok, no) => {
+    const s = document.createElement('script');
+    s.src = CDN + p; s.onload = ok;
+    s.onerror = () => { delete skrip[p]; no(new Error('Gagal memuat pustaka. Periksa internet.')); };
+    document.head.appendChild(s);
+  }));
+}
 function api(fn, args){
   return fetch(API_URL, { method:'POST', body: JSON.stringify({ fn: fn, args: args }) })
     .then(r => r.json())
@@ -549,7 +558,7 @@ function santriApp(){
       nama = $('nama').value.replace(/\s+/g, ' ').trim();
       kelas = $('kelas').value.replace(/\s+/g, ' ').trim();
       if (nama.length < 3) { showNote(''); return showErr('Nama lengkap minimal 3 huruf.'); }
-      if (!kelas) { showNote(''); return showErr('Kelas / asrama wajib diisi.'); }
+      if (!kelas) { showNote(''); return showErr('Kelas wajib diisi.'); }
     }
     const mode = S.loginMode;
     // Perkiraan identitas untuk mode offline (sebelum server menjawab).
@@ -974,19 +983,31 @@ function absensiApp(){
   function keluar(){ store.del(KEY); location.reload(); }
   function gagal(e){ busy = false; if (/Sesi pengawas/.test(e.message)) return keluar(); msg(e.message, true); }
   function muat(){
-    api('getAbsensi', [sesi.token]).then(d => {
-      $('abCount').textContent = 'Hadir hari ini: ' + d.list.length + ' dari ' + d.total;
+    const m = $('abMapel').value;
+    api('getAbsensi', [sesi.token, m]).then(d => {
+      if (m !== $('abMapel').value) return;
+      $('abCount').textContent = 'Hadir ' + m + ': ' + d.list.length + ' dari ' + d.total;
       $('abList').innerHTML = d.list.map(x => '<li><b>' + esc(x.nama) + '</b>, ' + esc(x.kelas) + ' (' + esc(x.jam) + ')</li>').join('');
     }).catch(gagal);
   }
   function catat(kode){
     if (busy) return;
+    const m = $('abMapel').value;
+    if (!m) return msg('Pilih mata ujian dulu.', true);
     busy = true; msg('Menyimpan...');
-    api('scanAbsensi', [sesi.token, kode]).then(r => {
+    api('scanAbsensi', [sesi.token, kode, m]).then(r => {
       busy = false; msg(r.msg, !r.ok);
-      if (r.ok) { if (navigator.vibrate) navigator.vibrate(150); $('abKode').value = ''; muat(); }
+      if (r.ok) { if (navigator.vibrate) navigator.vibrate(150); $('abKode').value = '';
+        if (m === $('abMapel').value) {
+          $('abList').insertAdjacentHTML('afterbegin', '<li><b>' + esc(r.item.nama) + '</b>, ' + esc(r.item.kelas) + ' (' + esc(r.item.jam) + ')</li>');
+          $('abCount').textContent = 'Hadir ' + m + ': ' + $('abList').children.length + ' dari ' + r.total;
+        }
+      }
     }).catch(gagal);
   }
+  $('abMapel').innerHTML = '<option value="">Pilih mata ujian</option>' + (BOOT.mapel || []).map(m => '<option>' + esc(m) + '</option>').join('');
+  $('abMapel').value = store.get('absen:mapel') || '';
+  $('abMapel').onchange = () => { store.set('absen:mapel', $('abMapel').value); last = ''; msg(''); if (sesi) muat(); };
   $('abLogin').onsubmit = e => {
     e.preventDefault();
     api('loginPengawas', [$('abNama').value]).then(r => {
@@ -997,25 +1018,39 @@ function absensiApp(){
   $('abManual').onsubmit = e => { e.preventDefault(); catat($('abKode').value); };
   $('abCam').onclick = () => {
     if (cam) return;
-    cam = new Html5Qrcode('reader');
-    cam.start({ facingMode:'environment' }, { fps:10, qrbox:220 }, kode => {
-      if (busy || (kode === last && Date.now() - lastAt < 5000)) return;
-      last = kode; lastAt = Date.now(); catat(kode);
-    }).then(() => $('abCam').classList.add('hide'))
+    cam = true; msg('Membuka kamera...');
+    muatSkrip('html5-qrcode/2.3.8/html5-qrcode.min.js').then(() =>
+      new Html5Qrcode('reader').start({ facingMode:'environment' }, { fps:10, qrbox:220 }, kode => {
+        if (busy || (kode === last && Date.now() - lastAt < 5000)) return;
+        last = kode; lastAt = Date.now(); catat(kode);
+      })
+    ).then(() => { $('abCam').classList.add('hide'); msg(''); })
       .catch(() => { cam = null; msg('Kamera tidak bisa dibuka. Izinkan akses kamera di peramban.', true); });
   };
   $('abCetak').onclick = () => {
-    api('getDaftarKartu', [sesi.token]).then(list => {
-      if (!list.length) return msg('Belum ada santri yang memiliki Nomor_Ujian.', true);
-      $('kartu').innerHTML = '';
+    const btn = $('abCetak'); btn.disabled = true; msg('Menyiapkan gambar QR...');
+    Promise.all([api('getDaftarKartu', [sesi.token]),
+      muatSkrip('qrcodejs/1.0.0/qrcode.min.js'), muatSkrip('jszip/3.10.1/jszip.min.js')
+    ]).then(([list]) => {
+      if (!list.length) { btn.disabled = false; return msg('Belum ada santri yang memiliki Nomor_Ujian.', true); }
+      const zip = new JSZip();
       list.forEach(s => {
-        const d = document.createElement('div'); d.className = 'kt';
-        d.innerHTML = '<b>' + esc(s.nama) + '</b><br>' + esc(s.kelas) + '<div></div>No. ' + esc(s.nomor);
-        $('kartu').appendChild(d);
-        new QRCode(d.querySelector('div'), { text: s.nomor, width:160, height:160 });
+        const d = document.createElement('div');
+        new QRCode(d, { text: s.nomor, width:520, height:520 });
+        const c = document.createElement('canvas'); c.width = c.height = 600;
+        const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 600, 600);
+        x.drawImage(d.querySelector('canvas'), 40, 40);   // tepi putih agar mudah dipindai
+        const file = (s.nomor + '_' + s.nama).replace(/[\\/:*?"<>|]+/g, '-') + '.png';
+        zip.file(file, c.toDataURL('image/png').split(',')[1], { base64:true });
       });
-      setTimeout(() => window.print(), 500);
-    }).catch(gagal);
+      return zip.generateAsync({ type:'blob' }).then(blob => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = 'QR_Santri.zip';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+        btn.disabled = false; msg(list.length + ' gambar QR diunduh.');
+      });
+    }).catch(e => { btn.disabled = false; gagal(e); });
   };
   $('abOut').onclick = keluar;
   view();
@@ -1029,7 +1064,7 @@ const MODE = ['pengawas','santri','absensi'].includes(hash) ? hash : (store.json
 document.body.className = 'mode-' + MODE;
 window.addEventListener('hashchange', () => location.reload());
 $('back').onclick = e => { e.preventDefault(); if (MODE === 'santri' && store.json('ujian:active')) return; location.hash = ''; if (!hash) location.reload(); };
-api('getBoot', []).then(b => {
+function mulai(b){
   BOOT = b;
   document.querySelectorAll('.v-app').forEach(e => e.textContent = b.app);
   document.querySelectorAll('.v-yayasan').forEach(e => e.textContent = b.yayasan);
@@ -1037,7 +1072,16 @@ api('getBoot', []).then(b => {
   if (MODE === 'santri') santriApp();
   if (MODE === 'pengawas') pengawasApp();
   if (MODE === 'absensi') absensiApp();
-}).catch(e => alert('Tidak dapat terhubung ke server: ' + e.message));
+}
+function ambilBoot(){
+  return api('getBoot', []).then(b => { store.set('boot', JSON.stringify({ t: Date.now(), b: b })); return b; });
+}
+const simpan = store.json('boot');
+if (simpan && Date.now() - simpan.t < 300000 && simpan.b.status === 'AKTIF') {
+  mulai(simpan.b); ambilBoot().catch(() => {});
+} else {
+  ambilBoot().then(mulai).catch(e => alert('Tidak dapat terhubung ke server: ' + e.message));
+}
 </script>
 </body>
 </html>
