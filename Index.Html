@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ujian Santri Online</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   GLOBAL
+   ===================================================================== */
+:root{
+  --g9:#0b3d2e; --g8:#0f5132; --g7:#14683f; --g5:#1f9d5c; --g2:#cfe8d9; --g1:#eaf5ee;
+  --gold:#b8912e; --gold-l:#f3e7c3; --bg:#f4f8f5; --ink:#12261c; --mute:#55695d;
+  --red:#b3261e; --red-l:#fdecea; --line:#d6e4db; --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:'Plus Jakarta Sans','Amiri','Noto Naskh Arabic',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.55}
+[dir=auto]{line-height:1.9}
+button,input{font:inherit}
+button{cursor:pointer}
+.hide{display:none!important}
+body:not(.mode-home) #home,body:not(.mode-santri) #snApp,body:not(.mode-pengawas) #pgApp,body:not(.mode-absensi) #abApp,.mode-home #back{display:none!important}
+#back{display:block;padding:9px 16px;background:var(--g9);color:#fff;font-weight:700;font-size:14px;text-decoration:none}
+#home,#abApp{max-width:520px;margin:auto;padding:24px 16px;text-align:center}
+.menu a{display:block;margin-top:12px;padding:20px;border-radius:14px;background:var(--g7);color:#fff;font-weight:800;font-size:18px;text-decoration:none}
+#abApp input{width:100%;padding:13px;border:2px solid var(--line);border-radius:11px;margin-top:12px}
+#abApp button{width:100%;margin-top:10px;padding:13px;border:0;border-radius:11px;background:var(--g7);color:#fff;font-weight:700}
+#abList{text-align:left;padding-left:22px}
+#abMsg{font-weight:700;margin:12px 0;min-height:24px}
+#kartu{display:none}
+@media print{body>*{display:none!important}body>#kartu{display:flex!important;flex-wrap:wrap;gap:8px}.kt{width:60mm;border:1px solid #000;padding:8px;text-align:center;font-size:11px;break-inside:avoid}.kt img{margin:6px auto;width:35mm}}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:#222;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:80;max-width:90%}
+
+/* =====================================================================
+   MODE SANTRI  (#snApp)
+   ===================================================================== */
+#snApp .wrap{max-width:720px;margin:0 auto;padding:0 16px}
+#snApp .hero{position:relative;background:linear-gradient(165deg,var(--g9),var(--g7));color:#fff;text-align:center;padding:26px 16px 54px;overflow:hidden}
+#snApp .hero::before{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.08' stroke-width='1.2'%3E%3Crect x='14' y='14' width='36' height='36'/%3E%3Crect x='14' y='14' width='36' height='36' transform='rotate(45 32 32)'/%3E%3C/g%3E%3C/svg%3E")}
+#snApp .hero>*{position:relative}
+#snApp .bism{font-family:'Amiri',serif;font-size:26px;color:var(--gold-l);margin-bottom:10px}
+#snApp .logo{width:76px;height:76px;border-radius:50%;background:#fff;object-fit:contain;padding:5px;border:3px solid var(--gold);display:block;margin:0 auto 10px}
+#snApp .logo-ph{width:76px;height:76px;border-radius:50%;background:var(--g8);border:3px solid var(--gold);display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-size:34px}
+#snApp .hero h1{margin:0;font-size:22px;font-weight:800;letter-spacing:.2px}
+#snApp .hero p{margin:4px 0 0;font-size:14px;opacity:.88}
+#snApp .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+#snApp .pull{margin-top:-34px;position:relative}
+#snApp h2{margin:0 0 10px;font-size:18px;color:var(--g8)}
+#snApp .meta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+#snApp .meta div{background:var(--g1);border-radius:10px;padding:10px 6px;text-align:center}
+#snApp .meta b{display:block;font-size:18px;color:var(--g8)}
+#snApp .meta span{font-size:12px;color:var(--mute)}
+#snApp .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+#snApp .chip{background:var(--gold-l);color:#6d5412;border-radius:99px;padding:3px 11px;font-size:13px;font-weight:600}
+#snApp ul.rules{margin:8px 0 0;padding-left:20px;color:var(--mute);font-size:14.5px}
+#snApp ul.rules li{margin:3px 0}
+#snApp label{display:block;font-weight:600;font-size:14px;margin:12px 0 5px}
+#snApp input[type=text]{width:100%;padding:14px;border:2px solid var(--line);border-radius:12px;font:inherit;background:#fff;color:var(--ink)}
+#snApp input[type=text]:focus{outline:none;border-color:var(--g5);box-shadow:0 0 0 3px var(--g2)}
+#snApp .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:15px 20px;font-weight:700;font-size:16px;min-height:52px;background:var(--g7);color:#fff}
+#snApp .btn:active{background:var(--g9)}
+#snApp .btn.block{width:100%;margin-top:16px}
+#snApp .btn.alt{background:#fff;color:var(--g8);border:2px solid var(--g2)}
+#snApp .btn:disabled{opacity:.45}
+#snApp .note{border-radius:10px;padding:10px 12px;font-size:14px;margin-top:12px}
+#snApp .note.info{background:var(--g1);color:var(--g8)}
+#snApp .note.err{background:var(--red-l);color:var(--red)}
+#snApp .foot{text-align:center;color:var(--mute);font-size:12.5px;padding:10px 0 24px}
+/* Tab login */
+#snApp .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--g1);padding:5px;border-radius:12px;margin-bottom:4px}
+#snApp .tab{border:0;background:transparent;border-radius:9px;padding:11px 6px;font-weight:700;font-size:14px;color:var(--mute)}
+#snApp .tab.on{background:#fff;color:var(--g8);box-shadow:0 1px 4px rgba(11,61,46,.15)}
+/* Ujian */
+#snApp .top{position:sticky;top:0;z-index:20;background:var(--g9);color:#fff;padding:9px 14px;padding-top:calc(9px + env(safe-area-inset-top,0px))}
+#snApp .top .row{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:720px;margin:0 auto}
+#snApp .timer{font-weight:800;font-size:20px;font-variant-numeric:tabular-nums;background:rgba(255,255,255,.14);padding:4px 12px;border-radius:10px}
+#snApp .timer.warn{background:var(--red);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.6}}
+#snApp .save{font-size:12.5px;display:flex;align-items:center;gap:6px}
+#snApp .dot{width:9px;height:9px;border-radius:50%;background:#7be0a6}
+#snApp .dot.saving{background:#ffd54f}
+#snApp .dot.local{background:#ff8a80}
+#snApp .bar{height:5px;background:rgba(255,255,255,.2);margin-top:8px;border-radius:9px;overflow:hidden;max-width:720px;margin-left:auto;margin-right:auto}
+#snApp .bar i{display:block;height:100%;background:var(--gold);width:0;transition:width .25s}
+#snApp .qcard{margin-top:14px;padding:18px 16px}
+#snApp .qhead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin-bottom:10px}
+#snApp .qhead b{color:var(--g8);font-size:14px}
+#snApp .qtext{font-size:19px;font-weight:600;white-space:pre-line;margin-bottom:14px}
+#snApp .opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;min-height:64px;color:var(--ink);font-size:17px}
+#snApp .opt .lb{flex:none;width:38px;height:38px;border-radius:50%;background:var(--g1);color:var(--g8);display:flex;align-items:center;justify-content:center;font-weight:800}
+#snApp .opt .ot{flex:1;white-space:pre-line}
+#snApp .opt.sel{border-color:var(--g5);background:var(--g1)}
+#snApp .opt.sel .lb{background:var(--g7);color:#fff}
+#snApp .spacer{height:96px}
+#snApp .nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--line);padding:10px 12px calc(10px + var(--safe-b))}
+#snApp .nav .row{display:flex;gap:8px;max-width:720px;margin:0 auto}
+#snApp .nav .btn{flex:1;padding:13px 8px}
+#snApp .nav .btn.mid{flex:.8}
+#snApp .sheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:flex;align-items:flex-end}
+#snApp .sheet .in{background:#fff;width:100%;max-width:720px;margin:0 auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + var(--safe-b));max-height:75vh;overflow:auto}
+#snApp .legend{font-size:13px;color:var(--mute);display:flex;gap:14px;margin:4px 0 12px;flex-wrap:wrap}
+#snApp .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+#snApp .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:8px}
+#snApp .gb{height:48px;border-radius:10px;border:2px solid var(--line);background:#fff;font-weight:700;color:var(--ink)}
+#snApp .gb.done{background:var(--g7);border-color:var(--g7);color:#fff}
+#snApp .gb.cur{outline:3px solid var(--gold)}
+#snApp .modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:18px}
+#snApp .modal .box{background:#fff;border-radius:16px;padding:20px;max-width:420px;width:100%}
+#snApp .modal h3{margin:0 0 8px;color:var(--g8)}
+#snApp .modal .acts{display:flex;gap:8px;margin-top:16px}
+#snApp .modal .acts .btn{flex:1}
+/* Halaman penutup (tanpa nilai) */
+#snApp .done-card{text-align:center}
+#snApp .done-ic{width:68px;height:68px;border-radius:50%;background:var(--g1);color:var(--g7);border:3px solid var(--g2);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:34px;font-weight:800}
+#snApp .done-card h2{font-size:21px;margin-bottom:6px}
+#snApp .done-card p{margin:6px 0 0;color:var(--mute);font-size:15px}
+#snApp .quote{text-align:center;background:linear-gradient(160deg,var(--gold-l),#fff);border-color:#e6d49b}
+#snApp .quote .ar{font-family:'Amiri',serif;font-size:30px;line-height:1.8;color:var(--g8);margin:0}
+#snApp .quote .tr{margin:6px 0 0;font-size:15px;color:#6d5412;font-style:italic}
+#snApp .info{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:14.5px}
+#snApp .info dt{color:var(--mute);font-weight:600}
+#snApp .info dd{margin:0;font-weight:700;word-break:break-word}
+@media (max-width:420px){
+  #snApp .wrap{padding:0 12px}
+  #snApp .card{padding:15px}
+  #snApp .qtext{font-size:17px}
+  #snApp .opt{font-size:15px;padding:11px;min-height:58px}
+  #snApp .opt .lb{width:34px;height:34px}
+  #snApp .nav .btn{font-size:13px;min-height:46px}
+}
+
+/* =====================================================================
+   MODE PENGAWAS  (#pgApp)
+   ===================================================================== */
+#pgApp{--blue:#1d4ed8}
+#pgApp .pg-header{background:linear-gradient(145deg,var(--g9),var(--g7));color:#fff;padding:22px 16px 34px}
+#pgApp .pg-headin,#pgApp .pg-wrap{max-width:1100px;margin:auto}
+#pgApp .pg-brand{display:flex;align-items:center;gap:13px}
+#pgApp .pg-logo{width:52px;height:52px;object-fit:contain;background:#fff;border:2px solid var(--gold);border-radius:50%;padding:3px}
+#pgApp .pg-mark{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--g8);font-size:25px;border:2px solid var(--gold)}
+#pgApp h1{font-size:20px;margin:0;font-weight:800}
+#pgApp .pg-sub{font-size:13px;opacity:.82;margin-top:3px}
+#pgApp .pg-wrap{padding:0 15px 28px}
+#pgApp .pg-card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px;margin-top:15px;box-shadow:0 5px 18px rgba(11,61,46,.04)}
+#pgApp .pg-login{max-width:430px;margin:-20px auto 0;position:relative}
+#pgApp .pg-title{font-size:18px;color:var(--g8);font-weight:800;margin:0 0 5px}
+#pgApp .pg-muted{color:var(--mute);font-size:13px}
+#pgApp label{display:block;font-size:13px;font-weight:700;margin:15px 0 6px}
+#pgApp input{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:11px;outline:none;background:#fff;color:var(--ink)}
+#pgApp input:focus{border-color:var(--g5);box-shadow:0 0 0 3px #cfe8d9}
+#pgApp .pg-btn{border:0;border-radius:11px;background:var(--g7);color:#fff;padding:11px 15px;font-weight:800;min-height:44px;font-size:13.5px}
+#pgApp .pg-btn:disabled{opacity:.55;cursor:wait}
+#pgApp .pg-btn.full{width:100%;margin-top:16px}
+#pgApp .pg-btn.light{background:#fff;color:var(--g8);border:1px solid var(--line)}
+#pgApp .pg-btn.blue{background:var(--blue)}
+#pgApp .pg-error{background:var(--red-l);color:var(--red);padding:10px 12px;border-radius:9px;margin-top:12px;font-size:13px}
+#pgApp .pg-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#pgApp .pg-toolbar h2{margin:0;color:var(--g8);font-size:18px}
+#pgApp .pg-who{font-size:13px;color:var(--mute)}
+#pgApp .pg-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid #edf2ee}
+#pgApp .pg-stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:14px}
+#pgApp .pg-stat{border:1px solid var(--line);border-radius:12px;padding:13px;background:#fff}
+#pgApp .pg-stat b{display:block;font-size:24px;color:var(--g8);line-height:1.2}
+#pgApp .pg-stat span{font-size:12px;color:var(--mute)}
+#pgApp .pg-stat.done b{color:var(--g5)}
+#pgApp .pg-stat.idle b{color:var(--gold)}
+#pgApp .pg-stat.absent b{color:var(--red)}
+#pgApp .pg-stat.avg b{color:#745a16}
+#pgApp .pg-tablehead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+#pgApp .pg-tablehead h2{margin:0;color:var(--g8);font-size:17px}
+#pgApp .pg-search{max-width:280px;padding:10px 12px}
+#pgApp .pg-tablewrap{overflow:auto;border:1px solid var(--line);border-radius:11px}
+#pgApp table{width:100%;border-collapse:collapse;min-width:820px}
+#pgApp th,#pgApp td{padding:11px 12px;text-align:left;border-bottom:1px solid #edf2ee;font-size:13px}
+#pgApp th{background:#f0f7f2;color:var(--g8);font-weight:800;position:sticky;top:0}
+#pgApp tr:last-child td{border-bottom:0}
+#pgApp .pill{display:inline-block;padding:3px 9px;border-radius:99px;font-size:11.5px;font-weight:800}
+#pgApp .p-done{background:#e3f6ea;color:var(--g7)}
+#pgApp .p-idle{background:#fff4d6;color:#8a6a00}
+#pgApp .p-run{background:#e6f0ff;color:var(--blue)}
+#pgApp .pg-empty{text-align:center;padding:25px;color:var(--mute);font-size:13px}
+#pgApp .pg-foot{text-align:center;color:var(--mute);font-size:12px;padding:20px 0}
+#pgApp .pg-refresh{font-size:12px;color:var(--mute)}
+@media(max-width:850px){#pgApp .pg-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){#pgApp .pg-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#pgApp .pg-header{padding-top:18px}#pgApp .pg-toolbar{align-items:flex-start}#pgApp .pg-stat b{font-size:21px}}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="mode-home">
+<a id="back" href="#">&lsaquo; Beranda</a>
+<main id="home">
+  <div class="v-logo pg-mark" style="margin:auto">🕌</div>
+  <h1 class="v-app">Ujian Santri Online</h1>
+  <p class="v-yayasan"></p>
+  <nav class="menu"><a href="#pengawas">PENGAWAS</a><a href="#santri">SANTRI</a><a href="#absensi">ABSENSI</a></nav>
+</main>
+<main id="abApp">
+  <h2>Absensi QR</h2>
+  <form id="abLogin" class="hide">
+    <p>Masuk sebagai pengawas untuk mencatat absensi.</p>
+    <input id="abNama" placeholder="Nama pengawas" required>
+    <button>Masuk</button>
+  </form>
+  <div id="abPanel" class="hide">
+    <div id="reader"></div>
+    <button type="button" id="abCam">Mulai pindai kamera</button>
+    <form id="abManual"><input id="abKode" placeholder="Atau ketik nomor ujian" required><button>Catat hadir</button></form>
+    <div id="abMsg" role="status"></div>
+    <h3 id="abCount">Hadir hari ini</h3>
+    <ol id="abList"></ol>
+    <button type="button" id="abCetak">Cetak kartu QR santri</button>
+    <button type="button" id="abOut">Keluar</button>
+  </div>
+</main>
+<div id="kartu"></div>
+
+<!-- =====================================================================
+     MODE SANTRI
+     ===================================================================== -->
+<div id="snApp">
+
+  <!-- ===== HALAMAN AWAL ===== -->
+  <section id="sStart">
+    <div class="hero">
+      <div class="bism">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
+      <div class="v-logo logo-ph">🕌</div>
+      <h1><span class="v-app">Ujian Santri Online</span></h1>
+      <p><span class="v-yayasan"></span></p>
+    </div>
+    <div class="wrap">
+      <div class="card pull">
+        <h2 id="stJudul" dir="auto"></h2>
+        <div class="meta">
+          <div><b id="stTotal">-</b><span>Soal</span></div>
+          <div><b id="stDurasi">-</b><span>Menit</span></div>
+          <div><b>A–E</b><span>Pilihan ganda</span></div>
+        </div>
+        <div id="stMapel" class="chips"></div>
+        <ul class="rules">
+          <li>Masuk dengan <b>nomor ujian</b>, atau dengan <b>nama lengkap dan kelas</b>.</li>
+          <li>Jawaban tersimpan otomatis. Jika halaman tertutup atau disegarkan, ujian dilanjutkan otomatis dari jawaban terakhir.</li>
+          <li>Ujian dikumpulkan otomatis saat waktu habis.</li>
+          <li>Kerjakan dengan jujur; Allah Maha Melihat.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="tabs" role="tablist">
+          <button type="button" class="tab on" id="tabNomor" role="tab">Nomor Ujian</button>
+          <button type="button" class="tab" id="tabNama" role="tab">Nama &amp; Kelas</button>
+        </div>
+        <div id="boxNomor">
+          <label for="nomor">Nomor ujian</label>
+          <input type="text" id="nomor" inputmode="text" autocomplete="off" placeholder="Contoh: 1001" maxlength="40">
+        </div>
+        <div id="boxNama" class="hide">
+          <label for="nama">Nama lengkap</label>
+          <input type="text" id="nama" autocomplete="name" placeholder="Contoh: Muhammad Abdullah" maxlength="80">
+          <label for="kelas">Kelas / asrama</label>
+          <input type="text" id="kelas" placeholder="Contoh: Kelas 2 Aliyah / Asrama Al-Farabi" maxlength="80">
+        </div>
+        <div id="stNote" class="note info hide"></div>
+        <div id="stErr" class="note err hide"></div>
+        <button class="btn block" id="btnStart">Mulai ujian</button>
+      </div>
+      <div class="foot"><span class="v-app">Ujian Santri Online</span> &middot; <span class="v-yayasan"></span></div>
+    </div>
+  </section>
+
+  <!-- ===== HALAMAN UJIAN ===== -->
+  <section id="sExam" class="hide">
+    <div class="top">
+      <div class="row">
+        <div>
+          <div style="font-weight:700;font-size:14px" id="exTitle" dir="auto"></div>
+          <div class="save"><span class="dot" id="saveDot"></span><span id="saveTxt">Tersimpan otomatis</span></div>
+        </div>
+        <div class="timer hide" id="timer">00:00</div>
+      </div>
+      <div class="bar"><i id="prog"></i></div>
+    </div>
+    <div class="wrap">
+      <div class="card qcard">
+        <div class="qhead"><b id="qno"></b><span id="qmapel" dir="auto"></span></div>
+        <div class="qtext" id="qtext" dir="auto"></div>
+        <div id="opts"></div>
+      </div>
+      <div class="spacer"></div>
+    </div>
+    <div class="nav"><div class="row">
+      <button class="btn alt" id="bPrev">&lsaquo; Sebelumnya</button>
+      <button class="btn alt mid" id="bGrid">Daftar soal</button>
+      <button class="btn" id="bNext">Selanjutnya &rsaquo;</button>
+    </div></div>
+  </section>
+
+  <!-- ===== HALAMAN SELESAI (tanpa nilai, tanpa benar/salah, tanpa unduhan) ===== -->
+  <section id="sResult" class="hide">
+    <div class="hero" style="padding-bottom:50px">
+      <div class="bism">الْحَمْدُ لِلَّٰهِ</div>
+      <h1>Ujian Selesai</h1>
+      <p id="rJudul" dir="auto"></p>
+    </div>
+    <div class="wrap">
+      <div class="card pull done-card">
+        <div class="done-ic">&#10003;</div>
+        <h2>Jazakumullahu khairan</h2>
+        <p>Jawaban Anda telah berhasil dikumpulkan dan tersimpan.<br>Hasil ujian akan diumumkan oleh pihak madrasah.</p>
+      </div>
+      <div class="card quote">
+        <p class="ar" id="qAr" dir="rtl"></p>
+        <p class="tr" id="qId"></p>
+      </div>
+      <div class="card">
+        <h2>Informasi Ujian</h2>
+        <dl class="info">
+          <dt>Ujian</dt><dd id="iJudul" dir="auto">-</dd>
+          <dt>Nama</dt><dd id="iNama">-</dd>
+          <dt>Kelas / asrama</dt><dd id="iKelas">-</dd>
+          <dt id="iNomorLb">Nomor ujian</dt><dd id="iNomor">-</dd>
+          <dt>Selesai pada</dt><dd id="iWaktu">-</dd>
+          <dt>Madrasah</dt><dd><span class="v-yayasan"></span></dd>
+        </dl>
+      </div>
+      <div class="foot"><span class="v-app">Ujian Santri Online</span> &middot; <span class="v-yayasan"></span></div>
+    </div>
+  </section>
+
+  <div id="sheet" class="sheet hide"><div class="in">
+    <h2>Daftar soal</h2>
+    <div class="legend"><span><i style="background:var(--g7)"></i>Sudah dijawab</span><span><i style="border:2px solid var(--line)"></i>Belum</span></div>
+    <div class="grid" id="grid"></div>
+    <button class="btn block" id="bFinish">Selesai &amp; kumpulkan</button>
+    <button class="btn alt block" id="bCloseGrid">Tutup</button>
+  </div></div>
+  <div id="modal" class="modal hide"><div class="box">
+    <h3 id="mT"></h3><div id="mB"></div>
+    <div class="acts"><button class="btn alt" id="mNo">Kembali</button><button class="btn" id="mOk">Ya</button></div>
+  </div></div>
+</div>
+
+<!-- =====================================================================
+     MODE PENGAWAS
+     ===================================================================== -->
+<div id="pgApp">
+  <header class="pg-header">
+    <div class="pg-headin">
+      <div class="pg-brand">
+        <div class="v-logo pg-mark">🕌</div>
+        <div><h1><span class="v-app">Ujian Santri Online</span> · PENGAWAS</h1><div class="pg-sub"><span class="v-yayasan"></span></div></div>
+      </div>
+    </div>
+  </header>
+  <main class="pg-wrap">
+    <section id="loginPanel" class="pg-card pg-login">
+      <h2 class="pg-title">Masuk Pengawas</h2>
+      <div class="pg-muted">Masukkan nama yang sudah terdaftar pada sheet <b>Pengawas</b>.</div>
+      <form id="loginForm">
+        <label for="namaPengawas">Nama pengawas</label>
+        <input id="namaPengawas" type="text" maxlength="80" autocomplete="name" placeholder="Nama sesuai daftar pengawas" required>
+        <div id="loginError" class="pg-error hide" role="alert"></div>
+        <button id="loginBtn" class="pg-btn full" type="submit">Masuk Dashboard</button>
+      </form>
+      <p class="pg-muted" style="margin:12px 0 0">Akses menggunakan pencocokan nama terdaftar, tanpa kata sandi. Sesi tetap aktif saat halaman disegarkan.</p>
+    </section>
+
+    <section id="dashboard" class="hide">
+      <div class="pg-card">
+        <div class="pg-toolbar">
+          <div>
+            <h2 id="examTitle">Dashboard Pengawas</h2>
+            <div class="pg-who">Pengawas: <b id="whoName">-</b> · Status ujian: <b id="examStatus">-</b></div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <span class="pg-refresh" id="lastUpdate">Memuat data...</span>
+            <button class="pg-btn light" id="refreshBtn" type="button">Segarkan</button>
+            <button class="pg-btn" id="logoutBtn" type="button">Keluar</button>
+          </div>
+        </div>
+        <div class="pg-actions">
+          <button class="pg-btn" id="btnDownloadPdf" type="button">Unduh Laporan PDF</button>
+          <button class="pg-btn blue" id="btnEmailPdf" type="button">Kirim PDF ke Email</button>
+        </div>
+        <div class="pg-stats">
+          <div class="pg-stat"><b id="nPeserta">0</b><span>Masuk ujian</span></div>
+          <div class="pg-stat done"><b id="nSelesai">0</b><span>Selesai</span></div>
+          <div class="pg-stat"><b id="nBerjalan">0</b><span>Mengerjakan</span></div>
+          <div class="pg-stat idle"><b id="nIdle">0</b><span>Idle (&gt;5 mnt)</span></div>
+          <div class="pg-stat absent"><b id="nTidakIkut">0</b><span>Tidak ikut</span></div>
+          <div class="pg-stat avg"><b id="nRata">0</b><span>Rata-rata nilai</span></div>
+        </div>
+      </div>
+
+      <div class="pg-card">
+        <div class="pg-tablehead">
+          <div><h2>Daftar Peserta Ujian</h2><div class="pg-muted">Pembaruan otomatis setiap 10 detik.</div></div>
+          <input id="filter" class="pg-search" type="search" placeholder="Cari nama, kelas, atau nomor...">
+        </div>
+        <div class="pg-tablewrap">
+          <table>
+            <thead><tr><th>No.</th><th>No. ujian</th><th>Nama santri</th><th>Kelas / asrama</th><th>Status</th><th>Jawaban</th><th>Mulai</th><th>Update terakhir</th><th>Benar</th><th>Nilai</th></tr></thead>
+            <tbody id="participantRows"><tr><td colspan="10" class="pg-empty">Memuat data peserta...</td></tr></tbody>
+          </table>
+        </div>
+        <div id="noData" class="pg-empty hide">Belum ada peserta yang memulai ujian.</div>
+      </div>
+
+      <div class="pg-card" id="absentCard">
+        <div class="pg-tablehead">
+          <div>
+            <h2>Santri Belum / Tidak Mengikuti Ujian</h2>
+            <div class="pg-muted">Berdasarkan perbandingan dengan sheet <b>Daftar_Santri</b>.</div>
+          </div>
+        </div>
+        <div class="pg-tablewrap">
+          <table style="min-width:560px">
+            <thead><tr><th style="width:55px">No.</th><th>No. ujian</th><th>Nama santri</th><th>Kelas / asrama</th><th>Keterangan</th></tr></thead>
+            <tbody id="absentRows"><tr><td colspan="5" class="pg-empty">Memuat data...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    <div class="pg-foot"><span class="v-app">Ujian Santri Online</span> · Halaman Pengawas</div>
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+/* =====================================================================
+   UTILITAS BERSAMA
+   ===================================================================== */
+// GANTI dengan URL Web App Apps Script Anda (berakhiran /exec)
+const API_URL = 'https://script.google.com/macros/s/AKfycbw4HKWv6gI1PZBlVAUHAl9PrW0UrLWFz6hEGBxY3fRmQlwSmZMXeWCftW2Uz3erGuFuWQ/exec';
+let BOOT = {};
+function api(fn, args){
+  return fetch(API_URL, { method:'POST', body: JSON.stringify({ fn: fn, args: args }) })
+    .then(r => r.json())
+    .then(j => { if (!j.ok) throw new Error(j.error); return j.data; });
+}
+/* Pengganti google.script.run, sehingga kode lama tetap berjalan di GitHub Pages. */
+const google = { script: { get run(){
+  let ok = () => {}, bad = () => {};
+  const p = new Proxy({}, { get(_, n){
+    if (n === 'withSuccessHandler') return f => (ok = f, p);
+    if (n === 'withFailureHandler') return f => (bad = f, p);
+    return (...a) => { api(n, a).then(ok, bad); };
+  } });
+  return p;
+} } };
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){ const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
+
+/* Penyimpanan peramban dengan cadangan memori bila localStorage diblokir. */
+const store = (function(){
+  const mem = {};
+  return {
+    get(k){ let v = null; try { v = localStorage.getItem(k); } catch (e) {} return v != null ? v : (mem[k] != null ? mem[k] : null); },
+    set(k, v){ mem[k] = v; try { localStorage.setItem(k, v); } catch (e) {} },
+    del(k){ delete mem[k]; try { localStorage.removeItem(k); } catch (e) {} },
+    json(k){ try { return JSON.parse(this.get(k) || 'null'); } catch (e) { return null; } }
+  };
+})();
+
+/* =====================================================================
+   MODE SANTRI
+   ===================================================================== */
+function santriApp(){
+  const L = ['A','B','C','D','E'];
+  const ACTIVE = 'ujian:active';   // sesi aktif: dipakai untuk melanjutkan otomatis setelah halaman disegarkan
+  const S = { loginMode:'nomor', nama:'', kelas:'', nomor:'', exam:null, answers:{}, idx:0, offset:0, deadline:0, lsKey:'',
+              dirty:false, inflight:false, submitting:false, starting:false, finished:false, result:null, tm:null, t:null };
+
+  const QUOTES = [
+    { ar:'مَنْ جَدَّ وَجَدَ', id:'Barangsiapa bersungguh-sungguh, ia akan berhasil.' },
+    { ar:'مَنْ صَبَرَ ظَفِرَ', id:'Barangsiapa bersabar, ia akan beruntung.' },
+    { ar:'مَنْ سَارَ عَلَى الدَّرْبِ وَصَلَ', id:'Barangsiapa berjalan di atas jalannya, ia akan sampai tujuan.' },
+    { ar:'الْعِلْمُ نُورٌ', id:'Ilmu adalah cahaya. Teruslah belajar, teruslah bercahaya.' },
+    { ar:'رَبِّ زِدْنِي عِلْمًا', id:'Ya Rabbku, tambahkanlah kepadaku ilmu.' },
+    { ar:'', id:'Ilmu tanpa amal bagaikan pohon tanpa buah; amalkan apa yang telah kamu pelajari.' },
+    { ar:'', id:'Hasil terbaik lahir dari usaha yang jujur dan doa yang tulus.' }
+  ];
+
+  function keyOf(n, k){ return 'ujian:' + (n + '|' + k).toLowerCase().replace(/\s+/g, ' ').trim(); }
+  function showNote(t){ const e = $('stNote'); e.textContent = t; e.classList.toggle('hide', !t); }
+  function showErr(t){ const e = $('stErr'); e.textContent = t; e.classList.toggle('hide', !t); }
+  function show(id){ ['sStart','sExam','sResult'].forEach(s => $(s).classList.toggle('hide', s !== id)); $('back').classList.toggle('hide', id === 'sExam'); window.scrollTo(0, 0); }
+  function setBtn(disabled, text){ const b = $('btnStart'); b.disabled = disabled; b.textContent = text; }
+
+  /* ---------- Tab login ---------- */
+  function setLoginMode(m){
+    S.loginMode = m;
+    $('tabNomor').classList.toggle('on', m === 'nomor');
+    $('tabNama').classList.toggle('on', m === 'nama');
+    $('boxNomor').classList.toggle('hide', m !== 'nomor');
+    $('boxNama').classList.toggle('hide', m !== 'nama');
+    showErr('');
+  }
+  $('tabNomor').onclick = () => setLoginMode('nomor');
+  $('tabNama').onclick = () => setLoginMode('nama');
+  ['nomor','nama','kelas'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') begin(false); }));
+
+  /* ---------- Halaman awal ---------- */
+  (function init(){
+    $('stJudul').textContent = BOOT.judul;
+    $('stTotal').textContent = BOOT.total;
+    $('stDurasi').textContent = BOOT.durasi > 0 ? BOOT.durasi : '∞';
+    $('stMapel').innerHTML = (BOOT.mapel || []).map(m => '<span class="chip" dir="auto">' + esc(m) + '</span>').join('');
+    const last = store.json('ujian:last');
+    if (last) {
+      $('nama').value = last.nama || '';
+      $('kelas').value = last.kelas || '';
+      $('nomor').value = last.nomor || '';
+      if (last.mode === 'nama') setLoginMode('nama');
+    }
+    if (!BOOT.total) {
+      showErr('Bank soal belum tersedia. Hubungi admin ujian.');
+      $('btnStart').disabled = true;
+      return;
+    }
+    // Lanjutkan otomatis bila ada sesi aktif (mis. halaman disegarkan).
+    const act = store.json(ACTIVE);
+    if (act && (act.nomor || (act.nama && act.kelas))) {
+      if (act.mode === 'nama') { setLoginMode('nama'); $('nama').value = act.nama; $('kelas').value = act.kelas; }
+      else { setLoginMode('nomor'); $('nomor').value = act.nomor; }
+      showNote('Melanjutkan sesi ujian Anda...');
+      begin(true);
+    } else if (BOOT.status !== 'AKTIF') {
+      showErr('Ujian sedang ditutup. Hubungi pengawas atau admin.');
+      $('btnStart').disabled = true;
+    }
+  })();
+
+  $('btnStart').onclick = () => begin(false);
+
+  function begin(auto){
+    showErr('');
+    if (S.submitting || S.starting) return;
+    let nama = '', kelas = '', nomor = '';
+    if (S.loginMode === 'nomor') {
+      nomor = $('nomor').value.replace(/\s+/g, '').trim();
+      if (!nomor) { showNote(''); return showErr('Nomor ujian wajib diisi.'); }
+    } else {
+      nama = $('nama').value.replace(/\s+/g, ' ').trim();
+      kelas = $('kelas').value.replace(/\s+/g, ' ').trim();
+      if (nama.length < 3) { showNote(''); return showErr('Nama lengkap minimal 3 huruf.'); }
+      if (!kelas) { showNote(''); return showErr('Kelas / asrama wajib diisi.'); }
+    }
+    const mode = S.loginMode;
+    // Perkiraan identitas untuk mode offline (sebelum server menjawab).
+    const act = store.json(ACTIVE);
+    let guess = null;
+    if (mode === 'nama') guess = { nama: nama, kelas: kelas };
+    else if (act && act.nomor && act.nomor === nomor && act.nama) guess = { nama: act.nama, kelas: act.kelas || '' };
+
+    S.starting = true;
+    setBtn(true, 'Memuat soal...');
+    google.script.run
+      .withSuccessHandler(r => {
+        S.starting = false; setBtn(false, 'Mulai ujian'); showNote('');
+        if (!r || !r.ok) {
+          store.del(ACTIVE);
+          return showErr(r && r.msg ? r.msg : 'Gagal memuat ujian.');
+        }
+        const id = r.identity || { nama: nama, kelas: kelas, nomor: nomor };
+        S.nama = id.nama; S.kelas = id.kelas; S.nomor = id.nomor || '';
+        S.lsKey = keyOf(S.nama, S.kelas);
+        store.set('ujian:last', JSON.stringify({ mode: mode, nama: nama, kelas: kelas, nomor: nomor }));
+        if (r.done) { store.del(ACTIVE); return showResult(r.result); }
+        store.set(ACTIVE, JSON.stringify({ mode: mode, nama: S.nama, kelas: S.kelas, nomor: mode === 'nomor' ? nomor : '' }));
+        const E = r.exam;
+        const ans = Object.assign({}, E.answers);
+        const loc = store.json(S.lsKey);
+        if (loc && loc.exam && loc.exam.startTs === E.startTs && loc.answers && typeof loc.answers === 'object') {
+          Object.keys(loc.answers).forEach(k => {
+            if (loc.answers[k] && ans[k] !== loc.answers[k]) { ans[k] = loc.answers[k]; S.dirty = true; }
+          });
+        }
+        launch(E, ans, E.now - Date.now(), E.durasi > 0 ? E.startTs + E.durasi * 60000 : 0);
+      })
+      .withFailureHandler(() => {
+        S.starting = false; setBtn(false, 'Mulai ujian'); showNote('');
+        const loc = guess ? store.json(keyOf(guess.nama, guess.kelas)) : null;
+        if (loc && loc.exam && Array.isArray(loc.exam.questions) && loc.exam.questions.length) {
+          S.nama = guess.nama; S.kelas = guess.kelas; S.lsKey = keyOf(S.nama, S.kelas);
+          toast('Mode offline: melanjutkan sesi yang tersimpan di perangkat.');
+          S.dirty = true;
+          launch(loc.exam, loc.answers || {}, loc.offset || 0, loc.deadline || 0);
+        } else {
+          showErr('Koneksi bermasalah. Periksa sinyal lalu coba lagi.');
+        }
+      })
+      .startExam(nama, kelas, nomor);
+  }
+
+  /* ---------- Ujian ---------- */
+  function launch(E, ans, offset, deadline){
+    if (!E || !Array.isArray(E.questions) || !E.questions.length) {
+      show('sStart'); return showErr('Data soal tidak valid. Hubungi admin ujian.');
+    }
+    S.exam = E;
+    S.answers = ans && typeof ans === 'object' ? ans : {};
+    S.offset = Number(offset) || 0;
+    S.deadline = Number(deadline) || (E.durasi > 0 ? E.startTs + E.durasi * 60000 : 0);
+    S.idx = 0; S.finished = false; S.submitting = false;
+    $('exTitle').textContent = E.title;
+    $('timer').classList.toggle('hide', !S.deadline);
+    persist(); show('sExam'); render();
+    clearInterval(S.tm);
+    if (S.deadline) { tick(); S.tm = setInterval(tick, 1000); }
+    if (S.dirty) sync();
+  }
+
+  function persist(){
+    try {
+      localStorage.setItem(S.lsKey, JSON.stringify({
+        exam: S.exam, answers: S.answers, offset: S.offset, deadline: S.deadline, savedAt: Date.now()
+      }));
+    } catch (e) { setSave('local'); }
+  }
+
+  function tick(){
+    const rem = S.deadline - (Date.now() + S.offset);
+    const t = $('timer');
+    if (rem <= 0) {
+      t.textContent = '00:00'; clearInterval(S.tm);
+      if (!S.finished) { toast('Waktu habis. Jawaban dikumpulkan.'); submit(true); }
+      return;
+    }
+    const s = Math.ceil(rem / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), d = s % 60;
+    t.textContent = (h ? h + ':' + String(m).padStart(2,'0') : String(m).padStart(2,'0')) + ':' + String(d).padStart(2,'0');
+    t.classList.toggle('warn', rem < 300000);
+  }
+
+  function render(){
+    if (!S.exam || !S.exam.questions || !S.exam.questions.length) return;
+    const E = S.exam, n = E.questions.length, q = E.questions[S.idx];
+    if (!q) return;
+    $('qno').textContent = 'Soal ' + (S.idx + 1) + ' dari ' + n;
+    $('qmapel').textContent = q.mapel || '';
+    $('qtext').textContent = q.q;
+    $('opts').innerHTML = q.opts.map((o, i) =>
+      '<button class="opt' + (S.answers[q.id] === o.k ? ' sel' : '') + '" data-k="' + o.k + '"><span class="lb">' + L[i] +
+      '</span><span class="ot" dir="auto">' + esc(o.t) + '</span></button>').join('');
+    $('bPrev').disabled = S.idx === 0;
+    $('bNext').innerHTML = S.idx === n - 1 ? 'Selesai' : 'Selanjutnya &rsaquo;';
+    const terjawab = E.questions.reduce((sum, item) => sum + (S.answers[item.id] ? 1 : 0), 0);
+    $('prog').style.width = (terjawab / n * 100) + '%';
+  }
+
+  $('opts').onclick = e => {
+    const b = e.target.closest('.opt'); if (!b) return;
+    const q = S.exam.questions[S.idx];
+    S.answers[q.id] = b.dataset.k;
+    persist(); setSave('saving'); S.dirty = true;
+    clearTimeout(S.t); S.t = setTimeout(sync, 600);
+    render();
+  };
+  $('bPrev').onclick = () => { if (S.idx > 0) { S.idx--; render(); $('back').classList.toggle('hide', id === 'sExam'); window.scrollTo(0, 0); } };
+  $('bNext').onclick = () => {
+    if (S.idx < S.exam.questions.length - 1) { S.idx++; render(); $('back').classList.toggle('hide', id === 'sExam'); window.scrollTo(0, 0); } else confirmSubmit();
+  };
+  $('bGrid').onclick = () => {
+    $('grid').innerHTML = S.exam.questions.map((q, i) =>
+      '<button class="gb' + (S.answers[q.id] ? ' done' : '') + (i === S.idx ? ' cur' : '') + '" data-i="' + i + '">' + (i + 1) + '</button>').join('');
+    $('sheet').classList.remove('hide');
+  };
+  $('grid').onclick = e => { const b = e.target.closest('.gb'); if (!b) return; S.idx = +b.dataset.i; $('sheet').classList.add('hide'); render(); $('back').classList.toggle('hide', id === 'sExam'); window.scrollTo(0, 0); };
+  $('bCloseGrid').onclick = () => $('sheet').classList.add('hide');
+  $('bFinish').onclick = () => { $('sheet').classList.add('hide'); confirmSubmit(); };
+
+  /* ---------- Auto-save ---------- */
+  function setSave(s){
+    $('saveDot').className = 'dot' + (s === 'ok' ? '' : ' ' + s);
+    $('saveTxt').textContent = s === 'ok' ? 'Tersimpan otomatis' : s === 'saving' ? 'Menyimpan...' : 'Tersimpan lokal (menunggu koneksi)';
+  }
+  function sync(){
+    if (S.inflight || !S.dirty || !S.exam || S.finished) return;
+    if (!navigator.onLine) return setSave('local');
+    S.inflight = true; S.dirty = false; setSave('saving');
+    google.script.run
+      .withSuccessHandler(r => {
+        S.inflight = false;
+        if (r && r.done) { S.finished = true; toast('Ujian ini sudah dikumpulkan.'); return location.reload(); }
+        if (r && r.late) { setSave('local'); return; }
+        if (!r || !r.ok) { S.dirty = true; setSave('local'); return; }
+        if (S.dirty) sync(); else setSave('ok');
+      })
+      .withFailureHandler(() => { S.inflight = false; S.dirty = true; setSave('local'); })
+      .saveProgress(S.nama, S.kelas, S.answers);
+  }
+  setInterval(() => { if (S.exam && S.dirty && !S.inflight) sync(); }, 6000);
+  addEventListener('online', sync);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden' && S.exam && S.dirty && !S.inflight) sync();
+  });
+  addEventListener('beforeunload', e => {
+    if (S.exam && !S.finished) { e.preventDefault(); e.returnValue = ''; }
+  });
+
+  /* ---------- Konfirmasi & submit ---------- */
+  function modal(title, body, okText, onOk, noText){
+    $('mT').textContent = title; $('mB').innerHTML = body;
+    $('mOk').textContent = okText; $('mNo').textContent = noText || 'Kembali';
+    $('mOk').classList.remove('hide'); $('mNo').classList.remove('hide');
+    $('modal').classList.remove('hide');
+    $('mOk').onclick = () => { $('modal').classList.add('hide'); onOk(); };
+    $('mNo').onclick = () => $('modal').classList.add('hide');
+  }
+  function confirmSubmit(){
+    const n = S.exam.questions.length, k = Object.keys(S.answers).length, kosong = n - k;
+    modal('Kumpulkan ujian?',
+      kosong > 0 ? '<p>Masih ada <b>' + kosong + ' soal belum dijawab</b>. Soal kosong dihitung salah.</p><p>Setelah dikumpulkan, jawaban tidak dapat diubah.</p>'
+                 : '<p>Semua soal sudah dijawab. Setelah dikumpulkan, jawaban tidak dapat diubah.</p>',
+      'Ya, kumpulkan', () => submit(false));
+  }
+  function submit(auto){
+    if (S.submitting || S.finished || !S.exam) return;
+    clearTimeout(S.t);
+    S.submitting = true;
+    $('mT').textContent = 'Mengumpulkan jawaban...'; $('mB').innerHTML = '<p>Mohon tunggu, jangan tutup halaman.</p>';
+    $('mOk').classList.add('hide'); $('mNo').classList.add('hide'); $('modal').classList.remove('hide');
+    google.script.run
+      .withSuccessHandler(r => {
+        S.submitting = false; $('modal').classList.add('hide');
+        if (!r || !r.ok) return modal('Gagal', '<p>' + esc(r && r.msg ? r.msg : 'Gagal mengumpulkan jawaban.') + '</p>', 'Coba lagi', () => submit(auto));
+        showResult(r.result);
+      })
+      .withFailureHandler(() => {
+        S.submitting = false;
+        modal('Koneksi bermasalah', '<p>Jawaban Anda aman di perangkat. Periksa sinyal lalu coba lagi.</p>', 'Kirim ulang', () => submit(auto), 'Tutup');
+      })
+      .submitExam(S.nama, S.kelas, S.answers);
+  }
+
+  /* ---------- Halaman selesai: hanya kata mutiara & informasi ujian ---------- */
+  function showResult(r){
+    S.finished = true; S.result = r; clearInterval(S.tm);
+    store.del(ACTIVE);
+    try { localStorage.removeItem(S.lsKey || keyOf(r.nama, r.kelas)); } catch (e) {}
+    $('rJudul').textContent = r.judul || BOOT.judul || '';
+    $('iJudul').textContent = r.judul || BOOT.judul || '-';
+    $('iNama').textContent = r.nama || '-';
+    $('iKelas').textContent = r.kelas || '-';
+    const adaNomor = !!(r.nomor && String(r.nomor).trim());
+    $('iNomorLb').classList.toggle('hide', !adaNomor);
+    $('iNomor').classList.toggle('hide', !adaNomor);
+    $('iNomor').textContent = adaNomor ? r.nomor : '-';
+    $('iWaktu').textContent = (r.waktu || '-') + (r.waktu ? ' WIB' : '');
+    // Kata mutiara dipilih konsisten per santri (tidak berganti saat halaman dimuat ulang).
+    let h = 0; const seed = String(r.nama || '') + String(r.kelas || '');
+    for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+    const q = QUOTES[h % QUOTES.length];
+    $('qAr').textContent = q.ar; $('qAr').classList.toggle('hide', !q.ar);
+    $('qId').textContent = q.id;
+    show('sResult');
+  }
+}
+
+/* =====================================================================
+   MODE PENGAWAS
+   ===================================================================== */
+function pengawasApp(){
+  const KEY = 'pengawas:sesi';
+  let token = '', pengawas = '', timer = null, busy = false, busyAt = 0, lastList = [], lastAbsent = [];
+
+  function showError(message){ $('loginError').textContent = message || ''; $('loginError').classList.toggle('hide', !message); }
+  function setUpdate(t){ $('lastUpdate').textContent = t; }
+  function setRefreshing(on){
+    const b = $('refreshBtn');
+    b.disabled = on;
+    b.textContent = on ? 'Memuat...' : 'Segarkan';
+  }
+  function showDashboard(){
+    $('loginPanel').classList.add('hide');
+    $('dashboard').classList.remove('hide');
+    $('whoName').textContent = pengawas;
+    clearInterval(timer);
+    timer = setInterval(() => loadMonitor(false), 10000);
+  }
+  function backToLogin(message){
+    clearInterval(timer); timer = null;
+    token = ''; pengawas = ''; busy = false;
+    store.del(KEY);
+    $('dashboard').classList.add('hide');
+    $('loginPanel').classList.remove('hide');
+    showError(message || '');
+  }
+
+  /* ----- Login ----- */
+  $('loginForm').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    showError('');
+    const nama = $('namaPengawas').value.trim().replace(/\s+/g, ' ');
+    if (nama.length < 3) { showError('Nama pengawas minimal 3 huruf.'); return; }
+    const btn = $('loginBtn'); btn.disabled = true; btn.textContent = 'Memeriksa...';
+    google.script.run
+      .withSuccessHandler(res => {
+        btn.disabled = false; btn.textContent = 'Masuk Dashboard';
+        if (!res || !res.ok) { showError(res && res.msg ? res.msg : 'Login gagal.'); return; }
+        token = res.token; pengawas = res.nama;
+        store.set(KEY, JSON.stringify({ token: token, nama: pengawas }));
+        showDashboard();
+        loadMonitor(true);
+      })
+      .withFailureHandler(err => {
+        btn.disabled = false; btn.textContent = 'Masuk Dashboard';
+        showError(err && err.message ? err.message : 'Tidak dapat menghubungi server. Periksa koneksi.');
+      })
+      .loginPengawas(nama);
+  });
+
+  /* ----- Pemuatan data ----- */
+  function loadMonitor(force){
+    if (!token) return;
+    if (!navigator.onLine) { setUpdate('Tidak ada koneksi internet.'); return; }
+    if (busy && Date.now() - busyAt < 25000) { if (force) toast('Sedang memuat data...'); return; }
+    busy = true; busyAt = Date.now();
+    if (force) setRefreshing(true);
+    google.script.run
+      .withSuccessHandler(res => {
+        busy = false; setRefreshing(false);
+        if (!res || !res.ok) {
+          if (res && res.auth === false) backToLogin('Sesi pengawas berakhir. Silakan masuk kembali.');
+          else setUpdate('Gagal memuat data. Tekan Segarkan.');
+          return;
+        }
+        renderMonitor(res);
+        if (force) toast('Data diperbarui.');
+      })
+      .withFailureHandler(err => {
+        busy = false; setRefreshing(false);
+        setUpdate('Gagal memperbarui' + (err && err.message ? ': ' + err.message : '.') );
+      })
+      .getMonitor(token, !!force);
+  }
+
+  function renderMonitor(d){
+    $('examTitle').textContent = d.judul || 'Dashboard Pengawas';
+    $('examStatus').textContent = d.statusUjian || '-';
+    const r = d.ringkas || {};
+    $('nPeserta').textContent = r.peserta || 0;
+    $('nSelesai').textContent = r.selesai || 0;
+    $('nBerjalan').textContent = r.berjalan || 0;
+    $('nIdle').textContent = r.idle || 0;
+    $('nTidakIkut').textContent = r.tidakIkut || 0;
+    $('nRata').textContent = r.rata || 0;
+    setUpdate('Data server: ' + (d.waktu || '-'));
+    lastList = Array.isArray(d.list) ? d.list : [];
+    lastAbsent = Array.isArray(d.absentList) ? d.absentList : [];
+    drawRows();
+    drawAbsentRows(d.hasMasterSantri, d.totalTerdaftar);
+  }
+
+  function drawRows(){
+    const term = $('filter').value.trim().toLowerCase();
+    const list = lastList.filter(p => (p.nama + ' ' + p.kelas + ' ' + (p.nomor || '')).toLowerCase().includes(term));
+    $('noData').classList.toggle('hide', lastList.length !== 0);
+    if (!list.length) {
+      $('participantRows').innerHTML = '<tr><td colspan="10" class="pg-empty">' + (lastList.length ? 'Peserta tidak ditemukan.' : 'Belum ada peserta.') + '</td></tr>';
+      return;
+    }
+    $('participantRows').innerHTML = list.map((p, i) => {
+      const status = String(p.status || '').toUpperCase();
+      const cls = status === 'SELESAI' ? 'p-done' : status === 'IDLE' ? 'p-idle' : 'p-run';
+      const nilai = p.skor == null ? '—' : esc(p.skor);
+      const benar = p.benar == null ? '—' : esc(p.benar) + ' / ' + esc(p.total);
+      return '<tr><td>' + (i + 1) + '</td><td>' + esc(p.nomor || '-') + '</td><td><b>' + esc(p.nama) + '</b></td><td>' + esc(p.kelas) +
+        '</td><td><span class="pill ' + cls + '">' + esc(status) + '</span></td><td>' + (Number(p.jawab) || 0) + ' / ' + (Number(p.total) || 0) +
+        '</td><td>' + esc(p.mulai || '-') + '</td><td>' + esc(p.update || '-') + '</td><td>' + benar + '</td><td><b>' + nilai + '</b></td></tr>';
+    }).join('');
+  }
+
+  function drawAbsentRows(hasMaster, totalTerdaftar){
+    if (!hasMaster) {
+      $('absentRows').innerHTML = '<tr><td colspan="5" class="pg-empty">Sheet <b>Daftar_Santri</b> belum diisi.</td></tr>';
+      return;
+    }
+    if (!lastAbsent.length) {
+      $('absentRows').innerHTML = '<tr><td colspan="5" class="pg-empty">Seluruh santri terdaftar (' + Number(totalTerdaftar || 0) + ' santri) sudah masuk mengikuti ujian.</td></tr>';
+      return;
+    }
+    $('absentRows').innerHTML = lastAbsent.map((s, i) =>
+      '<tr><td>' + (i + 1) + '</td><td>' + esc(s.nomor || '-') + '</td><td><b>' + esc(s.nama) + '</b></td><td>' + esc(s.kelas) +
+      '</td><td style="color:#b3261e;font-weight:700">Tidak Ikut Ujian</td></tr>'
+    ).join('');
+  }
+
+  /* ----- Laporan PDF & email ----- */
+  $('btnDownloadPdf').addEventListener('click', function(){
+    if (!token) return;
+    const btn = $('btnDownloadPdf'), orig = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Menyiapkan PDF...';
+    google.script.run
+      .withSuccessHandler(res => {
+        btn.disabled = false; btn.textContent = orig;
+        if (!res || !res.base64) return alert('Gagal membuat file PDF.');
+        const bin = atob(res.base64), bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+        const a = document.createElement('a');
+        a.href = url; a.download = res.filename || 'Laporan_Hasil_Ujian.pdf';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      })
+      .withFailureHandler(err => {
+        btn.disabled = false; btn.textContent = orig;
+        alert('Gagal mengunduh PDF: ' + (err && err.message ? err.message : err));
+      })
+      .downloadReportPdf(token);
+  });
+
+  $('btnEmailPdf').addEventListener('click', function(){
+    if (!token) return;
+    const tujuan = BOOT.emailTujuan || 'email tujuan';
+    if (!confirm('Kirim laporan PDF hasil ujian (ikut & tidak ikut ujian) ke ' + tujuan + '?')) return;
+    const btn = $('btnEmailPdf'), orig = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Mengirim ke Email...';
+    google.script.run
+      .withSuccessHandler(res => {
+        btn.disabled = false; btn.textContent = orig;
+        alert('Laporan PDF berhasil dikirim ke ' + res.recipient + '!\n' +
+          '• Ikut & Selesai: ' + res.selesaiCount + ' santri\n' +
+          '• Tidak Ikut Ujian: ' + res.tidakIkutCount + ' santri');
+      })
+      .withFailureHandler(err => {
+        btn.disabled = false; btn.textContent = orig;
+        alert('Gagal mengirim email: ' + (err && err.message ? err.message : err));
+      })
+      .emailReportPdf(token);
+  });
+
+  /* ----- Tombol & peristiwa ----- */
+  $('btnEmailPdf').textContent = 'Kirim PDF ke ' + (BOOT.emailTujuan || 'Email');
+  $('filter').addEventListener('input', drawRows);
+  $('refreshBtn').addEventListener('click', () => loadMonitor(true));
+  $('logoutBtn').addEventListener('click', function(){
+    const old = token;
+    backToLogin('');
+    google.script.run.withSuccessHandler(function(){}).withFailureHandler(function(){}).logoutPengawas(old);
+    $('namaPengawas').value = ''; $('namaPengawas').focus();
+  });
+  window.addEventListener('online', () => loadMonitor(false));
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') loadMonitor(false); });
+  window.addEventListener('beforeunload', function(){ if (timer) clearInterval(timer); });
+
+  /* ----- Pulihkan sesi setelah halaman disegarkan ----- */
+  const saved = store.json(KEY);
+  if (saved && saved.token) {
+    token = saved.token; pengawas = saved.nama || '-';
+    showDashboard();
+    setUpdate('Memulihkan sesi...');
+    loadMonitor(true);
+  }
+}
+
+/* =====================================================================
+   JALANKAN SESUAI MODE
+   ===================================================================== */
+function absensiApp(){
+  const KEY = 'pengawas:sesi';
+  let sesi = store.json(KEY), cam = null, busy = false, last = '', lastAt = 0;
+  const msg = (t, bad) => { $('abMsg').textContent = t; $('abMsg').style.color = bad ? 'var(--red)' : 'var(--g7)'; };
+  function view(){
+    $('abLogin').classList.toggle('hide', !!sesi);
+    $('abPanel').classList.toggle('hide', !sesi);
+    if (sesi) muat();
+  }
+  function keluar(){ store.del(KEY); location.reload(); }
+  function gagal(e){ busy = false; if (/Sesi pengawas/.test(e.message)) return keluar(); msg(e.message, true); }
+  function muat(){
+    api('getAbsensi', [sesi.token]).then(d => {
+      $('abCount').textContent = 'Hadir hari ini: ' + d.list.length + ' dari ' + d.total;
+      $('abList').innerHTML = d.list.map(x => '<li><b>' + esc(x.nama) + '</b>, ' + esc(x.kelas) + ' (' + esc(x.jam) + ')</li>').join('');
+    }).catch(gagal);
+  }
+  function catat(kode){
+    if (busy) return;
+    busy = true; msg('Menyimpan...');
+    api('scanAbsensi', [sesi.token, kode]).then(r => {
+      busy = false; msg(r.msg, !r.ok);
+      if (r.ok) { if (navigator.vibrate) navigator.vibrate(150); $('abKode').value = ''; muat(); }
+    }).catch(gagal);
+  }
+  $('abLogin').onsubmit = e => {
+    e.preventDefault();
+    api('loginPengawas', [$('abNama').value]).then(r => {
+      if (!r.ok) return alert(r.msg);
+      sesi = { token: r.token, nama: r.nama }; store.set(KEY, JSON.stringify(sesi)); view();
+    }).catch(err => alert(err.message));
+  };
+  $('abManual').onsubmit = e => { e.preventDefault(); catat($('abKode').value); };
+  $('abCam').onclick = () => {
+    if (cam) return;
+    cam = new Html5Qrcode('reader');
+    cam.start({ facingMode:'environment' }, { fps:10, qrbox:220 }, kode => {
+      if (busy || (kode === last && Date.now() - lastAt < 5000)) return;
+      last = kode; lastAt = Date.now(); catat(kode);
+    }).then(() => $('abCam').classList.add('hide'))
+      .catch(() => { cam = null; msg('Kamera tidak bisa dibuka. Izinkan akses kamera di peramban.', true); });
+  };
+  $('abCetak').onclick = () => {
+    api('getDaftarKartu', [sesi.token]).then(list => {
+      if (!list.length) return msg('Belum ada santri yang memiliki Nomor_Ujian.', true);
+      $('kartu').innerHTML = '';
+      list.forEach(s => {
+        const d = document.createElement('div'); d.className = 'kt';
+        d.innerHTML = '<b>' + esc(s.nama) + '</b><br>' + esc(s.kelas) + '<div></div>No. ' + esc(s.nomor);
+        $('kartu').appendChild(d);
+        new QRCode(d.querySelector('div'), { text: s.nomor, width:160, height:160 });
+      });
+      setTimeout(() => window.print(), 500);
+    }).catch(gagal);
+  };
+  $('abOut').onclick = keluar;
+  view();
+}
+
+/* =====================================================================
+   BERANDA DAN PEMILIHAN HALAMAN
+   ===================================================================== */
+const hash = location.hash.slice(1);
+const MODE = ['pengawas','santri','absensi'].includes(hash) ? hash : (store.json('ujian:active') ? 'santri' : 'home');
+document.body.className = 'mode-' + MODE;
+window.addEventListener('hashchange', () => location.reload());
+$('back').onclick = e => { e.preventDefault(); if (MODE === 'santri' && store.json('ujian:active')) return; location.hash = ''; if (!hash) location.reload(); };
+api('getBoot', []).then(b => {
+  BOOT = b;
+  document.querySelectorAll('.v-app').forEach(e => e.textContent = b.app);
+  document.querySelectorAll('.v-yayasan').forEach(e => e.textContent = b.yayasan);
+  if (b.logo) document.querySelectorAll('.v-logo').forEach(e => { e.innerHTML = '<img alt="Logo" style="width:100%;height:100%;object-fit:contain;border-radius:50%" src="' + esc(b.logo) + '">'; });
+  if (MODE === 'santri') santriApp();
+  if (MODE === 'pengawas') pengawasApp();
+  if (MODE === 'absensi') absensiApp();
+}).catch(e => alert('Tidak dapat terhubung ke server: ' + e.message));
+</script>
+</body>
+</html>
